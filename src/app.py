@@ -65,7 +65,49 @@ with tab2:
     "Proteins, Carbs, and Fats about -0.002), so they carry little linear signal.")
 
 with tab3:
-    st.info("Coming next")
+    st.header("Statistical analysis and hypothesis testing")
+    st.write("With 20,000 rows, even tiny effects can be statistically significant, "
+             "so I report effect sizes (r squared) next to p-values.")
+
+    freq_groups = [g["lean_mass_kg"] for _, g in df.groupby("Workout_Frequency (days/week)")]
+    exp_groups = [g["lean_mass_kg"] for _, g in df.groupby("Experience_Level")]
+
+    st.subheader("Test 1: ANOVA, lean mass by workout frequency")
+    f, p = stats.f_oneway(*freq_groups)
+    st.write("**H0:** mean lean mass is equal across the four workout-frequency groups.")
+    st.write("**Why this test:** I am comparing the means of a continuous variable across more than two groups.")
+    st.write(f"**Result:** F = {f:.2f}, p = {p:.2e}")
+    st.write("**Interpretation:** The group means differ by under 2 kg, and the groups explain only about 0.2% of the variation, " \
+    "so the difference is real but small. With 20,000 rows, even a small gap becomes significant.")
+
+    st.subheader("Test 2: ANOVA, lean mass by experience level")
+    f, p = stats.f_oneway(*exp_groups)
+    st.write("**H0:** mean lean mass is equal across the three experience levels.")
+    st.write("**Why this test:** Same reasoning as Test 1, with three groups.")
+    st.write(f"**Result:** F = {f:.2f}, p = {p:.2e}")
+    st.write("**Interpretation:** The effect is tiny (about 0.25% of the variation), so this is statistical significance " \
+    "without practical significance.")
+
+    st.subheader("Test 3: Pearson correlation with lean mass")
+    st.write("**H0:** the correlation is 0.")
+    st.write("**Why this test:** Both variables are numeric.")
+    rows = []
+    for col in ["Workout_Frequency (days/week)", "Proteins", "Carbs", "Fats"]:
+        r, p = stats.pearsonr(df[col], df["lean_mass_kg"])
+        rows.append({"column": col, "r": round(r, 4),
+                     "p-value": f"{p:.3g}", "r squared": round(r ** 2, 6)})
+    st.dataframe(pd.DataFrame(rows))
+    st.write("**Interpretation:** There is no evidence that macronutrient intake relates to lean mass in this dataset. Workout frequency is statistically significant but " \
+    "explains less than 0.1% of the variation (r squared = 0.0006), so the effect is not practically meaningful.")
+
+    st.subheader("Test 4: Levene's test, spread of lean mass by workout frequency")
+    w, p = stats.levene(*freq_groups)
+    st.write("**H0:** the variance of lean mass is equal across the workout-frequency groups.")
+    st.write("**Why this test:** ANOVA assumes equal variances, and the standard deviations in my group table differed.")
+    st.write(f"**Result:** W = {w:.2f}, p = {p:.2e}")
+    st.write("**Interpretation:** Lean mass is much more spread out for people who train 2 days a week than for people who train 5 days a week. " \
+    "This also means the ANOVA assumption is not fully met, though the p-values are small enough that the conclusion is unlikely to change.")
+
 with tab4:
     st.info("Coming next")
 with tab5:
