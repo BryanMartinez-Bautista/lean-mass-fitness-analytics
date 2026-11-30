@@ -180,7 +180,7 @@ with tab5:
             log = json.load(f)
         for i, entry in enumerate(log, 1):
             label = entry["decision"] if entry["decision"] else "pending"
-            with st.expander(f"{i}. {entry['step']} ({label})"):
+            with st.expander(f"{i}. {entry['step']} ({label})", expanded=True):
                 st.write("**Prompt:** " + entry["question"])
                 st.write("**AI response:**")
                 st.markdown(entry["ai_response"])
@@ -236,3 +236,7 @@ with tab6:
              "leakage, outliers, test choice, and model design. I accepted some "
              "advice, modified some, and rejected some, for example its expected R2 "
              "values and the change of target to FFMI.")
+
+    st.subheader("Code repository")
+    st.write("GitHub repository: "
+             "https://github.com/BryanMartinez-Bautista/lean-mass-fitness-analytics")
