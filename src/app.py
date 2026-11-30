@@ -1,3 +1,5 @@
+import json
+import os
 import pandas as pd
 import streamlit as st
 from scipy import stats
@@ -155,6 +157,44 @@ with tab4:
              "predict, not which ones cause lean mass.")
 
 with tab5:
-    st.info("Coming next")
+    st.header("AI-assisted analysis")
+    st.write("Every AI interaction below went through LangChain and the Gemini API. "
+             "For each decision I wrote a prompt, evaluated the response, and "
+             "recorded whether I accepted, modified, or rejected it.")
+
+    st.subheader("AI interaction log")
+    log_path = "report/ai_log.json"
+    if os.path.exists(log_path):
+        with open(log_path, "r", encoding="utf-8") as f:
+            log = json.load(f)
+        for i, entry in enumerate(log, 1):
+            label = entry["decision"] if entry["decision"] else "pending"
+            with st.expander(f"{i}. {entry['step']} ({label})"):
+                st.write("**Prompt:** " + entry["question"])
+                st.write("**AI response:**")
+                st.markdown(entry["ai_response"])
+                st.write("**Decision:** " + entry["decision"])
+                st.write("**My justification:** " + entry["justification"])
+    else:
+        st.write("No AI log found.")
+
+    st.subheader("Ask the AI assistant")
+    st.write("Ask Gemini a question about this project. It runs through the same "
+             "LangChain chain used for the analysis decisions.")
+    question = st.text_input("Your question")
+    if st.button("Ask Gemini") and question:
+        try:
+            from ai_assistant import ask_ai
+            context = ("Project: predicting lean_mass_kg from workout, nutrition, and "
+                       "demographic columns in a synthetic fitness dataset of 20,000 "
+                       "rows. Weight, Fat_Percentage, BMI, Calories, and related "
+                       "columns were excluded because they leak the target or track "
+                       "body size. Habit columns show almost no linear relationship "
+                       "with lean mass, but Random Forest reaches R2 of 0.88 on them.")
+            st.markdown(ask_ai(question, context, step="AI assistant tab"))
+        except Exception:
+            st.error("Gemini is unavailable right now (it may be busy or out of "
+                     "quota). Please try again later.")
+
 with tab6:
     st.info("Coming next")
