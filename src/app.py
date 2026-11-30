@@ -109,7 +109,51 @@ with tab3:
     "This also means the ANOVA assumption is not fully met, though the p-values are small enough that the conclusion is unlikely to change.")
 
 with tab4:
-    st.info("Coming next")
+    st.header("Machine learning models")
+    st.write("Baseline model: Linear Regression. Advanced model: Random Forest. "
+             "Both use an 80/20 train/test split and 5-fold cross-validation.")
+
+    st.subheader("Columns excluded from the models")
+    st.write("Weight, Fat_Percentage, BMI, and BMI_calc were excluded because lean mass "
+             "is calculated from weight and fat percentage (target leakage). "
+             "protein_per_kg was excluded because it contains weight. Calories and "
+             "cal_balance were excluded because Calories correlates 0.978 with Weight. "
+             "Each decision is logged in the AI tab.")
+
+    st.subheader("Results")
+    results = pd.read_csv("report/model_results.csv")
+    st.dataframe(results)
+    st.write("Random Forest outperforms Linear Regression on every feature set. "
+             "On habit columns alone, Linear Regression explains almost nothing "
+             "(R2 = 0.005), matching my correlation and hypothesis tests, while "
+             "Random Forest reaches R2 = 0.885 (MAE 2.7 kg). Adding Age and Height "
+             "raises Random Forest to 0.979 (MAE 1.3 kg), and adding Water_Intake "
+             "gives 0.981. Cross-validated R2 closely matches the test R2, so the "
+             "results are not an artifact of one split.")
+
+    st.subheader("Why does Random Forest beat Linear Regression on habits alone?")
+    st.write("The gap between the two models on habits alone is the main finding. "
+             "No group of habit columns explains it by itself (macros alone: "
+             "R2 = -0.02; session duration, meals, and workout frequency: 0.21; "
+             "all eight habit columns: 0.88), so the pattern comes from "
+             "combinations of columns that a linear model cannot capture. I could "
+             "not identify the exact mechanism. Because the dataset appears to be "
+             "synthetic, this may reflect how the data was generated, so I do not "
+             "treat it as evidence that habits cause lean mass.")
+
+    st.subheader("Feature importance")
+    st.image("figures/feature_importance.png",
+             caption="Random Forest feature importance (feature set C)")
+    st.write("The forest relies most on Water_Intake and Height (about 0.26 each), "
+             "followed by Session_Duration and Age (about 0.13 each). Water_Intake "
+             "and Height both correlate with body weight, so their importance may "
+             "reflect body size and not habits. Among the habit columns, "
+             "Session_Duration matters most, the three macros contribute a little "
+             "(about 0.05 each), and Workout_Frequency, my original variable of "
+             "interest, is small (about 0.03). Calories_Burned has almost no "
+             "importance. Feature importance shows which columns the model used to "
+             "predict, not which ones cause lean mass.")
+
 with tab5:
     st.info("Coming next")
 with tab6:
