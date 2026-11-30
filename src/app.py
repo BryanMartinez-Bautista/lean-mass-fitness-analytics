@@ -1,0 +1,74 @@
+import pandas as pd
+import streamlit as st
+from scipy import stats
+
+st.set_page_config(page_title="Lean Mass Analysis", layout="wide")
+st.title("Lean Mass Fitness Analytics")
+
+raw = pd.read_csv("data/fitness.csv")
+df = pd.read_csv("data/clean.csv")
+
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+    ["Overview", "EDA", "Statistical tests", "Models",
+     "AI log and assistant", "Conclusions"]
+)
+
+with tab1:
+    st.header("Dataset overview")
+    st.write("Source: Smart Fitness & Nutrition Analytics Dataset (Hugging Face).")
+    st.write(f"Raw data: {raw.shape[0]} rows, {raw.shape[1]} columns. "
+             f"Cleaned data: {df.shape[0]} rows, {df.shape[1]} columns.")
+    st.write("Missing values found: " + str(int(raw.isna().sum().sum())))
+    st.subheader("First rows")
+    st.dataframe(df.head())
+    st.subheader("Descriptive statistics")
+    st.dataframe(df.describe().T)
+
+with tab2:
+    st.header("Exploratory data analysis")
+
+    st.subheader("Missing values and data quality")
+    st.write("No missing values and no duplicate rows were found in the raw data. "
+             "Problems found and fixed (each decision is logged in the AI log tab): "
+             "one constant column dropped, tiny negative values clipped to 0, "
+             "two noisy whole-number columns rounded, and two uninformative "
+             "columns dropped.")
+
+    st.subheader("Distribution of lean mass")
+    st.image("figures/lean_mass_hist.png", caption="Histogram of lean_mass_kg for all 20,000 people")
+    st.write("Lean mass ranges from about 31 to 90 kg with a mean of 53.8 kg. " \
+    "The mean is above the median (51.2 kg), so the distribution has a right skewed tail. " \
+    "Most people fall between about 45 and 62 kg.")
+
+    st.subheader("Group-by summaries")
+    st.image("figures/lean_mass_by_group.png",
+             caption="Mean lean mass by workout frequency and experience level")
+    freq = df.groupby("Workout_Frequency (days/week)")["lean_mass_kg"].agg(["count", "mean", "std"]).round(2)
+    st.dataframe(freq)
+    st.write("Mean lean mass differs by less than 2 kg across workout-frequency groups (53.1 to 54.9 kg) and experience levels (53.0 to 54.6 kg), so these habits " \
+    "show little relationship with lean mass in this dataset. The spread within " \
+    "groups narrows as frequency and experience rise (standard deviation falls from 13.9 kg at 2 days to 9.0 kg at 5 days), " \
+    "meaning heavier training groups are more similar to each other, even though their averages are close.")
+
+    st.subheader("Outliers")
+    st.image("figures/boxplots.png", caption="Boxplots of key variables (IQR rule)")
+    st.write("Using the IQR rule, Age, Height, Water_Intake, and Session_Duration have no outliers. Calories_Burned (2.5%) and Proteins, Carbs, and Fats (about 2% each) " \
+    "have a small share of high values, and lean_mass_kg has 17 outliers (0.1%). The values stay within plausible ranges, so they look like the tails of the " \
+    "distributions and not errors. I kept them, because removing them would discard real data and Random Forest is not sensitive to them.")
+
+    st.subheader("Correlations")
+    st.image("figures/corr_heatmap.png", caption="Correlation heatmap of all numeric columns")
+    st.write("Lean mass is almost perfectly related to body weight (r = 0.982) and is also strongly related to Calories (0.963), BMI (0.769), protein_per_kg (0.722), " \
+    "cal_balance (0.708), and Fat_Percentage (0.659). We found that lean_mass_kg equals Weight x (1 - Fat_Percentage/100) exactly, and that Calories correlates " \
+    "0.978 with Weight, so these columns describe body size rather than habits and are excluded from the models. Among the remaining columns, only Height (0.477) "
+    "and Water_Intake (0.435) show a moderate relationship with lean mass. The workout and nutrition columns are close to zero (Workout_Frequency 0.025, " \
+    "Proteins, Carbs, and Fats about -0.002), so they carry little linear signal.")
+
+with tab3:
+    st.info("Coming next")
+with tab4:
+    st.info("Coming next")
+with tab5:
+    st.info("Coming next")
+with tab6:
+    st.info("Coming next")
