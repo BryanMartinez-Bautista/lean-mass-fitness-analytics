@@ -17,6 +17,17 @@ tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
 
 with tab1:
     st.header("Dataset overview")
+
+    st.subheader("Research question")
+    st.write("After excluding body-composition and body-size columns, how much of the "
+             "variation in lean body mass can be explained by demographics, workout "
+             "habits, and nutrition?")
+    st.write("My proposal asked whether workout frequency and macronutrients predict "
+             "lean mass. Following instructor feedback, I started with a correlation "
+             "heatmap across all attributes and refined the question. I found that "
+             "lean mass is calculated from weight and fat percentage, so those "
+             "columns could not be used as predictors.")
+
     st.write("Source: Smart Fitness & Nutrition Analytics Dataset (Hugging Face).")
     st.write(f"Raw data: {raw.shape[0]} rows, {raw.shape[1]} columns. "
              f"Cleaned data: {df.shape[0]} rows, {df.shape[1]} columns.")
