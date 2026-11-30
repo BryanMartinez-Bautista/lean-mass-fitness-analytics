@@ -197,4 +197,31 @@ with tab5:
                      "quota). Please try again later.")
 
 with tab6:
-    st.info("Coming next")
+    st.header("Conclusions")
+
+    st.subheader("Research question")
+    st.write("After excluding body-composition and body-size columns, how much of the "
+             "variation in lean body mass can be explained by demographics, workout "
+             "habits, and nutrition?")
+
+    st.subheader("Main findings")
+    st.write("1. Lean mass is calculated from weight and fat percentage (correlation "
+             "1.0, difference 0.0 kg), and Calories tracks weight (r = 0.978), so "
+             "these columns were excluded as leakage.")
+    st.write("2. Workout frequency, experience, and macros show almost no linear "
+             "relationship with lean mass (r squared under 0.1%).")
+    st.write("3. Random Forest reaches R2 = 0.88 on habit columns where Linear "
+             "Regression gets 0.005, so the pattern comes from combinations of columns.")
+
+    st.subheader("Limitations")
+    st.write("The dataset appears to be synthetic, so patterns may reflect how it was "
+             "generated and not real physiology. I could not identify the mechanism "
+             "behind the Random Forest result. The results show association, not "
+             "causation. Water_Intake and Height partly track body size, so their "
+             "importance should not be read as a habit effect.")
+
+    st.subheader("How AI helped")
+    st.write("Gemini, through LangChain, helped with data cleaning, "
+             "leakage, outliers, test choice, and model design. I accepted some "
+             "advice, modified some, and rejected some, for example its expected R2 "
+             "values and the change of target to FFMI.")
